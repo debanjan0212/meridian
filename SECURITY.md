@@ -25,6 +25,9 @@ keys and the travel and AI provider keys. The browser holds none of them.
 | Row level security on every table. A user reads only their own orders and passes, and only their own trips. Only the server writes orders and passes | `supabase/schema.sql` | none |
 | Secret keys stay on the server. The browser gets only the Supabase URL and publishable key | `shared/server.ts`, `client/src/lib/supabase.ts`, `.env.example` | none |
 | Inputs are checked before any paid call: airport codes, dates, party size, budget, text lengths. Chat keeps 12 messages of 2,000 characters at most | `shared/server.ts` `searchError`, each function | `rejects bad searches before any paid call is made` |
+| Signed out, translate and photo work only for the app's own text in `shared/ui-strings.json`. Any other text needs a sign-in, and text a user brings is never cached on the server. Unknown language codes are refused | `netlify/functions/translate.mts`, `netlify/functions/photo.mts`, `shared/server.ts` `isUiString` | `translation allow-list` and `photos` in `shared/security.test.ts` |
+| A pass counts only in the payments mode (sandbox or live) it was bought in | `shared/server.ts` `passUntil`, `netlify/functions/verify.mts`, `supabase/schema.sql` (`passes.mode`) | `passes` in `shared/security.test.ts` |
+| Upstream error text stays in the function log. The browser gets a generic message with a request reference | `shared/server.ts` `handle` | `errors` in `shared/security.test.ts` |
 | Rate limits per user on chat, places, checkout and plan-building calls; per IP on translate and photo | `shared/server.ts` `rateLimited`, each function | none |
 | Cache keys are hashes, so user input never names a stored blob | `shared/server.ts` `hashKey` | none |
 | The `next` link after sign-in only goes to a path on this site | `shared/destinations.ts` `safeNext` | `only follows same-site next links` |
@@ -41,7 +44,7 @@ with read-only repository permissions:
 | Check | Tool | Fails the run when |
 |---|---|---|
 | Types | `tsc` | any type error |
-| Logic | Vitest, `shared/logic.test.ts` | any failing test |
+| Logic and security rules | Vitest, `shared/logic.test.ts` and `shared/security.test.ts` | any failing test |
 | Build | Vite | the build breaks |
 | Secrets in the full Git history | gitleaks | any match |
 
@@ -49,15 +52,10 @@ Dependencies are locked in `package-lock.json`, and CI installs them with `npm c
 
 ## What is not covered yet
 
-- `/api/translate` and `/api/photo` need no sign-in and are limited per IP only, so they can spend provider
-  quota on behalf of anyone. Both should require a sign-in or accept only a fixed list of inputs.
 - Rate limits live in each function instance's memory. They reset on a cold start and are not shared between
   instances. Anyone can make more accounts with an email link, which multiplies the per-user limits.
 - No Content-Security-Policy header.
 - No payment webhook. A pass is granted only when the buyer's browser calls verify after paying.
-- Passes do not record whether they were bought in sandbox or live mode. Test sandbox payments on a separate
-  Supabase project, or clear sandbox passes before going live.
-- `handle` in `shared/server.ts` returns upstream error text (up to 300 characters) to the browser.
 - Saved trip data has no size limit; only the title is capped.
 - Admin rights depend on an email list. The code does not require MFA for the admin account; turn it on in Supabase.
 - No dependency audit, Dependabot or static analysis in CI. Actions are pinned by tag, not by commit SHA.
