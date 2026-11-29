@@ -15,6 +15,7 @@ create table if not exists public.passes (
   order_id    text primary key references public.orders on delete cascade,
   user_id     uuid not null references auth.users on delete cascade,
   plan        text not null,
+  mode        text not null check (mode in ('sandbox', 'live')),
   valid_until timestamptz not null,
   created_at  timestamptz not null default now()
 );

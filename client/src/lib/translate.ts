@@ -2,7 +2,10 @@
  * Page translation without rewriting every screen: text nodes and a few attributes are swapped in place
  * (only nodeValue/attributes change, never the DOM structure, so React keeps working).
  * Translations come from /api/translate and are kept in localStorage per language.
+ * The session token is sent so signed-in users also get text that is not part of the app (their trip) translated.
  */
+import { api } from "./api"
+
 // Inputs are not skipped: they have no text nodes, but their placeholder should translate.
 const SKIP = "script, style, textarea, select, code, pre, [translate='no'], .notranslate"
 const ATTRS = ["placeholder", "aria-label", "title"] as const
@@ -20,7 +23,8 @@ let timer = 0
 let observer: MutationObserver | null = null
 
 const worth = (s: string) => /\p{L}/u.test(s) && s.trim().length > 1 && s.length <= 500
-const storeKey = () => `meridian.tr.${lang}`
+// v2: translations saved before the server checked its own string list are dropped.
+const storeKey = () => `meridian.tr2.${lang}`
 
 function loadCache() {
   try {
@@ -108,9 +112,7 @@ async function flush() {
   pending = new Set()
   for (let i = 0; i < want.length; i += 80) {
     try {
-      const res = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, texts: want.slice(i, i + 80) }) })
-      if (!res.ok) continue
-      Object.assign(cache, ((await res.json()) as { translations: Record<string, string> }).translations)
+      Object.assign(cache, (await api<{ translations: Record<string, string> }>("translate", { lang, texts: want.slice(i, i + 80) })).translations)
     } catch {
       // Offline or failed: leave English in place.
     }
