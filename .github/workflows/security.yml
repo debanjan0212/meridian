@@ -1,0 +1,26 @@
+# The shared security checks from aegis-pipelines: workflow audit, secret scan over the full history,
+# Trivy on the packages and settings, and CodeQL on the TypeScript and the workflows.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    permissions:
+      contents: read
+      security-events: write # the called workflow publishes Trivy and CodeQL results
+    uses: debanjan0212/aegis-pipelines/.github/workflows/security.yml@ecfdc7449b0ddd1359cda91a57544810aa22d4f9 # v0.1.0
+    with:
+      codeql-languages: '["javascript-typescript","actions"]'

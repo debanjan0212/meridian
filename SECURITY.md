@@ -38,17 +38,30 @@ keys and the travel and AI provider keys. The browser holds none of them.
 
 ## What is checked on every change
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and every push to `main`,
-with read-only repository permissions:
+Two workflows run on every pull request and every push to `main`, with read-only repository permissions.
+Every action in them is pinned to a full commit SHA.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 
 | Check | Tool | Fails the run when |
 |---|---|---|
 | Types | `tsc` | any type error |
 | Logic and security rules | Vitest, `shared/logic.test.ts` and `shared/security.test.ts` | any failing test |
 | Build | Vite | the build breaks |
+
+[`.github/workflows/security.yml`](.github/workflows/security.yml) calls the shared
+[aegis-pipelines security workflow](https://github.com/debanjan0212/aegis-pipelines#what-the-security-workflow-fails-on),
+and also runs once a week:
+
+| Check | Tool | Fails the run when |
+|---|---|---|
+| Workflow security | zizmor | an action is not pinned to a commit, or a job has wider permissions than it needs |
 | Secrets in the full Git history | gitleaks | any match |
+| Packages and settings | Trivy, on `package-lock.json` and the config files | a high or critical finding that has a fix |
+| Static analysis | CodeQL, on the TypeScript and the workflows | results go to the Security tab; they do not fail the run |
 
 Dependencies are locked in `package-lock.json`, and CI installs them with `npm ci`.
+[`.github/dependabot.yml`](.github/dependabot.yml) proposes package and action updates each week.
 
 ## What is not covered yet
 
@@ -58,7 +71,6 @@ Dependencies are locked in `package-lock.json`, and CI installs them with `npm c
 - No payment webhook. A pass is granted only when the buyer's browser calls verify after paying.
 - Saved trip data has no size limit; only the title is capped.
 - Admin rights depend on an email list. The code does not require MFA for the admin account; turn it on in Supabase.
-- No dependency audit, Dependabot or static analysis in CI. Actions are pinned by tag, not by commit SHA.
-  Netlify builds with `npm install`, not `npm ci`.
+- Netlify builds with `npm install`, not `npm ci`.
 - No audit log of payments or admin actions beyond the `orders` and `passes` rows and Netlify's function logs.
 - No test covers `checkout.mts` or `verify.mts` end to end.

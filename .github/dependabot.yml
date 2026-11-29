@@ -1,0 +1,19 @@
+# Dependabot opens a pull request when a package, a pinned action or the shared workflow has an update or a security fix.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # wait a week before proposing a new release, so a bad one has time to be caught and pulled
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
