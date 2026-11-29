@@ -1,10 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react"
+import { api } from "@/lib/api"
 
 type Credit = { credit: string; link: string }
 const memo = new Map<string, Promise<({ url: string } & Credit) | null>>()
 
 function unsplash(q: string) {
-  if (!memo.has(q)) memo.set(q, fetch(`/api/photo?q=${encodeURIComponent(q)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null))
+  // api() sends the session token: photos for anything but the app's own picks need a sign-in.
+  if (!memo.has(q)) memo.set(q, api<{ url: string } & Credit>(`photo?q=${encodeURIComponent(q)}`).catch(() => null))
   return memo.get(q)!
 }
 

@@ -18,14 +18,14 @@ Web and mobile web, installable as an app (Add to Home Screen). Same Netlify set
 | Health checks | `/admin` → `netlify/functions/health` | Admins only |
 
 Rules the code enforces:
-- Every API call that costs money needs a signed-in user, is rate limited, and is cached in Netlify Blobs.
+- Every API call that costs money needs a signed-in user, is rate limited, and is cached in Netlify Blobs. Two calls also work signed out, but only for the app's own text in `shared/ui-strings.json` (rebuilt by `npm run build`): translating the interface, and the photos on the public pages. Each result is fetched once and cached for everyone.
 - When `PAYMENTS_MODE` is not `off`, plan-building calls need an active pass or an admin email (`ADMIN_EMAILS`).
-- The price always comes from `shared/pricing.ts` on the server. A pass is granted only after the server asks Cashfree that the order is `PAID` and the amount matches.
+- The price always comes from `shared/pricing.ts` on the server. A pass is granted only after the server asks Cashfree that the order is `PAID` and the amount matches, and it counts only in the payments mode (sandbox or live) it was bought in.
 - Visa rules come only from `shared/visa.ts`, which is checked by hand. Countries not listed there show "not checked yet", never an AI guess or an unchecked link.
 
 ## Set up (once)
 
-1. **Supabase:** SQL Editor → paste `supabase/schema.sql` → Run.
+1. **Supabase:** SQL Editor → paste `supabase/schema.sql` → Run. A database set up before that file changed also needs each file in `supabase/migrations`, run once in date order.
 2. **Supabase → Authentication → Users → Add user:** your admin email and password, with auto-confirm on.
 3. **Netlify → Add new project → Import from GitHub → meridian.** Build settings come from `netlify.toml`.
 4. **Netlify → Project configuration → Environment variables:** add everything in `.env.example`. Start with `PAYMENTS_MODE=off`.

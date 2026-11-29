@@ -1,4 +1,4 @@
-import { db, handle, json, passUntil, readBody, requireUser } from "../../shared/server"
+import { db, handle, json, passUntil, paymentsMode, readBody, requireUser } from "../../shared/server"
 import { getOrder } from "../../shared/travel"
 import { extendPass, planById } from "../../shared/pricing"
 
@@ -7,6 +7,8 @@ export default handle(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405)
   const gate = await requireUser(req)
   if (gate instanceof Response) return gate
+  const mode = paymentsMode()
+  if (mode === "off") return json({ error: "Payments are off during the free beta." }, 400)
 
   const b = await readBody<{ orderId?: string }>(req)
   const orderId = String(b?.orderId || "")
@@ -26,8 +28,9 @@ export default handle(async (req) => {
 
   const plan = planById(row.plan)
   if (!plan) throw new Error(`Unknown plan on order ${orderId}`)
-  const validUntil = extendPass(await passUntil(gate.user.id), plan).toISOString()
-  const insert = await db().from("passes").insert({ order_id: orderId, user_id: gate.user.id, plan: plan.id, valid_until: validUntil })
+  const validUntil = extendPass(await passUntil(gate.user.id, mode), plan).toISOString()
+  // The mode Cashfree confirmed the payment in; passes only count while PAYMENTS_MODE matches it.
+  const insert = await db().from("passes").insert({ order_id: orderId, user_id: gate.user.id, plan: plan.id, mode, valid_until: validUntil })
   // 23505 = a parallel verify already granted this order's pass; read theirs.
   if (insert.error && insert.error.code !== "23505") throw new Error(`passes: ${insert.error.message}`)
   const granted = insert.error ? (await db().from("passes").select("valid_until").eq("order_id", orderId).single()).data?.valid_until : validUntil

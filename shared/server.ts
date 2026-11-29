@@ -1,8 +1,9 @@
 /** Helpers for the Netlify functions. Server-only: imports the Supabase secret key. */
-import { createHash } from "node:crypto"
+import { createHash, randomUUID } from "node:crypto"
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js"
 import { getStore } from "@netlify/blobs"
 import type { Me } from "./types"
+import UI_STRINGS from "./ui-strings.json"
 
 export const env = (key: string) => process.env[key] || ""
 
@@ -47,11 +48,13 @@ export function paymentsMode(): Me["paymentsMode"] {
   return mode === "sandbox" || mode === "live" ? mode : "off"
 }
 
-export async function passUntil(userId: string): Promise<Date | null> {
+/** Only passes bought in the current mode count, so sandbox test passes never unlock the live site. */
+export async function passUntil(userId: string, mode = paymentsMode()): Promise<Date | null> {
   const { data, error } = await db()
     .from("passes")
     .select("valid_until")
     .eq("user_id", userId)
+    .eq("mode", mode)
     .order("valid_until", { ascending: false })
     .limit(1)
   if (error) throw new Error(`passes: ${error.message}`)
@@ -85,6 +88,10 @@ export async function requirePlanAccess(req: Request): Promise<Gate> {
   const me = await whoAmI(gate.user)
   return me.canPlan ? gate : json({ error: "A pass is needed to build plans." }, 402)
 }
+
+const uiStrings = new Set<string>(UI_STRINGS)
+/** True for text the app itself ships (shared/ui-strings.json), as opposed to text a request made up. */
+export const isUiString = (s: string) => uiStrings.has(s)
 
 export function hashKey(parts: unknown): string {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 32)
@@ -128,15 +135,18 @@ export async function readBody<T>(req: Request): Promise<T | null> {
   }
 }
 
-/** Wrap a handler so upstream failures come back as a clean 502 instead of a crash. */
+/**
+ * Wrap a handler so failures come back as a clean 502 instead of a crash. Upstream error text can name
+ * providers, tables or keys, so it goes to the function log only; the browser gets a reference to find it.
+ */
 export function handle(fn: (req: Request, ctx: { ip?: string }) => Promise<Response>) {
   return async (req: Request, ctx: { ip?: string }) => {
     try {
       return await fn(req, ctx)
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      console.error(new URL(req.url).pathname, message)
-      return json({ error: message.slice(0, 300) }, 502)
+      const ref = req.headers.get("x-nf-request-id") || randomUUID()
+      console.error(new URL(req.url).pathname, `ref=${ref}`, err instanceof Error ? err.message : String(err))
+      return json({ error: `Something went wrong on our side. Please try again. (ref ${ref})` }, 502)
     }
   }
 }
