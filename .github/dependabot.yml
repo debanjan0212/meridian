@@ -18,6 +18,9 @@ updates:
       # Netlify runs Node 22 (netlify.toml), so newer Node types would allow APIs that fail at runtime
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 ships no compiler API yet; scripts/ui-strings.ts (vite build, security test) needs it
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
