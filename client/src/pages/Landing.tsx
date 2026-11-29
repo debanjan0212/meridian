@@ -14,7 +14,7 @@ const EASE = "cubic-bezier(.22,.8,.2,1)"
 
 function Hero() {
   const [{ idx, prev }, set] = useState({ idx: 0, prev: -1 })
-  const timer = useRef<number>()
+  const timer = useRef<number | undefined>(undefined)
   const go = (step: number) => set((s) => ({ prev: s.idx, idx: (s.idx + step + HERO.length) % HERO.length }))
   const restart = () => {
     window.clearInterval(timer.current)

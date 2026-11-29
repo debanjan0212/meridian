@@ -9,8 +9,15 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # react, react-dom and their types must move together, or npm cannot install them
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Netlify runs Node 22 (netlify.toml), so newer Node types would allow APIs that fail at runtime
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
