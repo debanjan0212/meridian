@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { budgetPresets, currencyFor, FALLBACK_RATES, formatMoney, nice } from "./currency"
 import { destinations, safeNext, withPrefix } from "./destinations"
 import { comparison, extendPass, LAUNCH_ENDS, planById, PLANS, priceFor } from "./pricing"
-import { legPairs, move, nightsStatus, schedule, totals, type Stop } from "./route"
+import { legPairs, move, nightsStatus, planUrl, schedule, totals, type Stop } from "./route"
 import { isAdmin, searchError } from "./server"
 import { cleanPlaces } from "./planner"
 import { pickThree, toFlight } from "./travel"
@@ -166,5 +166,13 @@ describe("currency", () => {
   it("formats with the right symbol and Indian grouping for rupees", () => {
     expect(formatMoney(200000, "INR")).toBe("₹2,00,000")
     expect(formatMoney(2400, "USD", "en-US")).toBe("$2,400")
+  })
+})
+
+describe("plan link", () => {
+  it("keeps every answer through sign-in", () => {
+    const search = { from: "Pune", to: "Japan, Nepal", start: "2027-03-20", nights: 11, budget: 250000, adults: 4 }
+    const back = new URL(safeNext(planUrl(search), "/plan"), "https://x.test").searchParams
+    expect(Object.fromEntries(back)).toEqual({ from: "Pune", to: "Japan, Nepal", start: "2027-03-20", nights: "11", budget: "250000", adults: "4" })
   })
 })

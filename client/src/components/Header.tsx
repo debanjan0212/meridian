@@ -19,7 +19,7 @@ export function Header() {
           {me?.admin && <NavLink to="/admin" className={link}>Admin</NavLink>}
         </nav>
         <div className="row" style={{ gap: 8 }}>
-          <select className="select notranslate" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)}>
+          <select className="select lang notranslate" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)}>
             <option value="auto">🌐 Auto</option>
             {LANGUAGES.map((l) => <option key={l} value={l}>{languageName(l)}</option>)}
           </select>
@@ -43,8 +43,8 @@ export function Footer() {
       <div className="wrap row" style={{ justifyContent: "space-between", padding: "32px 24px", fontSize: 13 }}>
         <span className="dim">Meridian beta · prices are estimates until you book with the provider.</span>
         <span className="row" style={{ gap: 16 }}>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/legal">Terms &amp; privacy</Link>
+          <Link to="/pricing" className="tap">Pricing</Link>
+          <Link to="/legal" className="tap">Terms &amp; privacy</Link>
         </span>
       </div>
     </footer>

@@ -5,7 +5,7 @@
 export type Pick = { name: string; region: string; months: string; why: string; quiet?: string; tag: string; file: string; q: string; offbeat?: boolean }
 
 export const HERO: (Pick & { tint: string; tint2: string; good: string })[] = [
-  { name: "Thailand", region: "Southeast Asia", months: "Nov – Feb", why: "Cool, dry months for the islands, Bangkok and the north.", tag: "Good right now", good: "Beaches · Street food · Islands", file: "thailand-beach.jpg", q: "thailand beach longtail boat", tint: "#0F4447", tint2: "#0B2C3A" },
+  { name: "Thailand", region: "Southeast Asia", months: "Nov – Feb", why: "Cool, dry months for the islands, Bangkok and the north.", tag: "Beach season", good: "Beaches · Street food · Islands", file: "thailand-beach.jpg", q: "thailand beach longtail boat", tint: "#0F4447", tint2: "#0B2C3A" },
   { name: "Finland", region: "Lapland", months: "Dec – Mar", why: "Snow-deep forests, glass cabins and a real shot at the northern lights.", tag: "Lapland", good: "Snow · Northern lights · Saunas", file: "finland-northern-lights.jpg", q: "lapland northern lights", tint: "#0F3B2E", tint2: "#141F3D" },
   { name: "Japan", region: "East Asia", months: "Late Mar – Apr", why: "Temples, gardens and cherry trees in bloom from Tokyo to Kyoto.", tag: "Blossom season", good: "Blossoms · Gardens · Food", file: "japan-cherry-blossom.jpg", q: "kyoto cherry blossom temple", tint: "#4A1F33", tint2: "#2C1A3A" },
   { name: "Uzbekistan", region: "Silk Road", months: "Apr – May · Sep – Oct", why: "Tiled domes, old bazaars and fast trains between Samarkand and Bukhara.", tag: "Spring & autumn", good: "Architecture · Bazaars · Trains", file: "samarkand-registan.jpg", q: "samarkand registan", tint: "#1A2C52", tint2: "#3D2A14" },

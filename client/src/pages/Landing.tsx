@@ -39,13 +39,16 @@ function Hero() {
         <div className="stack" style={{ gap: 20 }}>
           <p className="kicker">Every road, priced &amp; planned</p>
           <div className="stack-abs" style={{ height: 240 }}>
-            {HERO.map((s, i) => (
+            {HERO.map((s, i) => {
+              const Name = i === idx ? "h1" : "div" // one main heading at a time, not six
+              return (
               <div key={s.name} aria-hidden={i !== idx} style={{ opacity: i === idx || i === prev ? 1 : 0, animation: i === idx ? `titleIn 900ms ${EASE} 120ms both` : i === prev ? `titleOut 600ms ${EASE} both` : "none" }}>
                 <span style={{ display: "block", fontSize: 13, letterSpacing: ".16em", textTransform: "uppercase", color: s.offbeat ? "var(--sage)" : "var(--gold2)", marginBottom: 10 }}>{s.tag} · {s.months}</span>
-                <h1 className="serif" style={{ margin: 0, fontSize: "clamp(60px, 7.5vw, 112px)", lineHeight: 0.92 }}>{s.name}</h1>
+                <Name className="serif" style={{ margin: 0, fontSize: "clamp(60px, 7.5vw, 112px)", lineHeight: 0.92 }}>{s.name}</Name>
                 <p className="muted" style={{ margin: "16px 0 0", maxWidth: 440, fontSize: 17, lineHeight: 1.6 }}>{s.why}</p>
               </div>
-            ))}
+              )
+            })}
           </div>
           <div className="row">
             <Link to={`/plan?to=${encodeURIComponent(cur.name)}`} className="btn primary">Plan this trip <Icon name="arrow" /></Link>
@@ -195,20 +198,20 @@ export default function Landing() {
               <h2 className="h2">Off the beaten <em className="gold">path</em></h2>
               <p className="muted" style={{ margin: 0, lineHeight: 1.7 }}>Beautiful places most itineraries skip. Usually quieter, often cheaper, and we tell you why each one is under the radar.</p>
             </div>
-            <Link to="/explore?gems=1">See every hidden gem →</Link>
+            <Link to="/explore?gems=1" className="tap">See every hidden gem →</Link>
           </div>
           <div className="grid">
             {GEMS.map((g) => (
-              <Link key={g.name} to={`/plan?to=${encodeURIComponent(g.name + ", " + g.region)}`} className="card" style={{ overflow: "hidden", color: "inherit", textDecoration: "none" }}>
+              <article key={g.name} className="card" style={{ position: "relative", overflow: "hidden" }}>
                 <Photo file={g.file} q={g.q} alt={g.name} style={{ height: 210 }} />
                 <div className="stack pad" style={{ gap: 8 }}>
                   <span className="dim" style={{ fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase" }}>{g.region}</span>
-                  <h3 className="h3">{g.name}</h3>
+                  <h3 className="h3"><Link className="card-link" to={`/plan?to=${encodeURIComponent(g.name + ", " + g.region)}`}>{g.name}</Link></h3>
                   <p style={{ margin: 0, color: "var(--soft)", lineHeight: 1.6, fontSize: 14 }}>{g.why}</p>
                   <p className="dim" style={{ margin: 0, fontSize: 13 }}><span style={{ color: "var(--gold2)" }}>Why it's quiet:</span> {g.quiet}</p>
                   <span style={{ fontSize: 12, color: "var(--gold2)" }}>Best · {g.months}</span>
                 </div>
-              </Link>
+              </article>
             ))}
           </div>
         </div>
