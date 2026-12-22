@@ -1,5 +1,5 @@
 /** Route maths for the trip editor. Pure, so it is tested without a browser. */
-import type { Flight, Hotel, Leg, Place } from "./types"
+import type { Flight, Hotel, Leg, Place, Search } from "./types"
 
 export type Stop = { place: Place; nights: number; hotelId: string | null }
 
@@ -83,3 +83,6 @@ export function totals(a: {
 }
 
 export const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`
+
+/** The plan page with every answer filled in, so signing in half-way loses nothing. */
+export const planUrl = (search: Search) => `/plan?${new URLSearchParams(Object.entries(search).map(([k, v]) => [k, String(v)]))}`

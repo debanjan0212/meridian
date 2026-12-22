@@ -1,4 +1,4 @@
-import { StrictMode, lazy, Suspense, type ReactNode } from "react"
+import { StrictMode, lazy, Suspense, useEffect, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { AuthProvider, useAuth } from "@/lib/auth"
@@ -17,6 +17,23 @@ const Book = lazy(() => import("@/pages/Book"))
 const Trips = lazy(() => import("@/pages/Trips"))
 const Admin = lazy(() => import("@/pages/Admin"))
 const Legal = lazy(() => import("@/pages/Legal"))
+const NotFound = lazy(() => import("@/pages/NotFound"))
+
+const TITLES: Record<string, string> = {
+  "/signin": "Sign in", "/explore": "Explore by season", "/plan": "Plan a trip", "/pricing": "Pricing", "/legal": "Terms and privacy",
+  "/trip": "Your trip", "/book": "Book your trip", "/trips": "My trips", "/admin": "Admin",
+}
+const HOME_TITLE = document.title
+
+/** Names the browser tab after the page, so history, bookmarks and screen readers can tell pages apart. */
+function PageTitle() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const page = pathname === "/" ? "" : TITLES[pathname.replace(/\/$/, "")] ?? "Page not found"
+    document.title = page ? `${page} · Meridian` : HOME_TITLE
+  }, [pathname])
+  return null
+}
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { session, ready } = useAuth()
@@ -30,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <PrefsProvider>
       <AuthProvider>
+        <PageTitle />
         <Header />
         <main>
           <Suspense fallback={<div className="wrap" style={{ padding: 48 }}><div className="skeleton" style={{ height: 240 }} /></div>}>
@@ -44,7 +62,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/book" element={<RequireAuth><Book /></RequireAuth>} />
               <Route path="/trips" element={<RequireAuth><Trips /></RequireAuth>} />
               <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </main>

@@ -36,7 +36,7 @@ export default function Explore() {
               <h2 className="h3">{p.name}</h2>
               <p style={{ margin: 0, color: "var(--soft)", fontSize: 14, lineHeight: 1.6 }}>{p.why}</p>
               {p.quiet && <p className="dim" style={{ margin: 0, fontSize: 13 }}><span style={{ color: "var(--sage)" }}>Why it's quiet:</span> {p.quiet}</p>}
-              <Link to={`/plan?to=${encodeURIComponent(p.name)}`} style={{ marginTop: 6, fontWeight: 600 }}>Plan this →</Link>
+              <Link to={`/plan?to=${encodeURIComponent(p.name)}`} className="tap" style={{ fontWeight: 600 }}>Plan this →</Link>
             </div>
           </article>
         ))}

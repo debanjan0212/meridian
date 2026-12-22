@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import type { PlacesResult, Search } from "@shared/types"
-import { addDays, inr, nightsStatus } from "@shared/route"
+import { addDays, nightsStatus, planUrl } from "@shared/route"
 import { HOME_CITIES } from "@shared/destinations"
 import { PlaceInput } from "@/components/PlaceInput"
 import { BudgetField } from "@/components/BudgetField"
@@ -39,7 +39,7 @@ export default function Plan() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!session) return navigate(`/signin?next=${encodeURIComponent(`/plan?${new URLSearchParams({ to: search.to, from: search.from, budget: String(search.budget) })}`)}`)
+    if (!session) return navigate(`/signin?next=${encodeURIComponent(planUrl(search))}`)
     setBusy(true)
     setError("")
     setResult(null)
@@ -75,12 +75,12 @@ export default function Plan() {
         {last && <Link to="/trip">Continue “{last.result.title}” →</Link>}
       </div>
 
-      <form onSubmit={submit} className="card pad" style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", alignItems: "end" }}>
-        <PlaceInput id="from" label="From" value={search.from} onChange={(v) => set("from", v)} options={HOME_CITIES} featured={homeIdeas()} placeholder="Your city" />
-        <div style={{ gridColumn: "span 2" }}><PlaceInput id="to" label="To" value={search.to} onChange={(v) => set("to", v)} options={allDestinations()} featured={ideas} placeholder="Anywhere, or pick countries" multi /></div>
+      <form onSubmit={submit} className="card pad plan-form">
+        <div className="wide-phone"><PlaceInput id="from" label="From" value={search.from} onChange={(v) => set("from", v)} options={HOME_CITIES} featured={homeIdeas()} placeholder="Your city" /></div>
+        <div className="wide"><PlaceInput id="to" label="To" value={search.to} onChange={(v) => set("to", v)} options={allDestinations()} featured={ideas} placeholder="Anywhere, or pick countries" multi /></div>
         <div className="field"><label htmlFor="start">Start</label><input id="start" type="date" className="input" min={today()} value={search.start} onChange={(e) => set("start", e.target.value)} required /></div>
         <div className="field"><label htmlFor="nights">Nights</label><input id="nights" type="number" min={1} max={30} className="input" value={search.nights} onChange={(e) => set("nights", Number(e.target.value))} required /></div>
-        <div style={{ gridColumn: "span 2" }}><BudgetField id="budget" valueInr={search.budget} onChange={(v) => set("budget", v)} /></div>
+        <div className="wide"><BudgetField id="budget" valueInr={search.budget} onChange={(v) => set("budget", v)} /></div>
         <div className="field"><label htmlFor="adults">Travellers</label><input id="adults" type="number" min={1} max={9} className="input" value={search.adults} onChange={(e) => set("adults", Number(e.target.value))} required /></div>
         <button className="btn gold" disabled={busy}>{busy ? "Finding places…" : "Suggest places"}</button>
       </form>
