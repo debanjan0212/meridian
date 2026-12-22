@@ -1,29 +1,32 @@
-# Dependabot opens a pull request when a package, a pinned action or the shared workflow has an update or a security fix.
+# Dependabot opens one pull request a month per kind of dependency, with every small update in it.
+# Big jumps (new major versions) are done by hand, so they are ignored here.
+# Security fixes are not affected: they still come at once, one by one.
+# TypeScript 7 has no compiler API yet, and scripts/ui-strings.ts (vite build, security test) needs it.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
     groups:
-      # react, react-dom and their types must move together, or npm cannot install them
-      react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      minor-and-patch:
-        update-types: [minor, patch]
+      npm:
+        patterns: ["*"]
     ignore:
-      # Netlify runs Node 22 (netlify.toml), so newer Node types would allow APIs that fail at runtime
-      - dependency-name: "@types/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # TypeScript 7 ships no compiler API yet; scripts/ui-strings.ts (vite build, security test) needs it
-      - dependency-name: "typescript"
-        versions: [">=7.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
