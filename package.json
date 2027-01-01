@@ -12,20 +12,20 @@
   },
   "dependencies": {
     "@cashfreepayments/cashfree-js": "^1.0.5",
-    "@netlify/blobs": "^11.1.13",
-    "@supabase/supabase-js": "^2.120.0",
+    "@netlify/blobs": "^11.1.15",
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "@netlify/functions": "^6.0.0",
+    "@netlify/functions": "^6.2.0",
     "@types/node": "^22.20.8",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "engines": {
